@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add ID Card - Ginjo Guduru Kebele Administration</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --secondary: #0d47a1;
+            --accent: #4caf50;
+            --light-bg: #f5f7fa;
+            --dark-bg: #1e293b;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --text-light: #666666;
+            --border: #e0e0e0;
+            --success: #28a745;
+            --warning: #ff9800;
+            --danger: #e53935;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background: var(--dark-bg);
+            color: white;
+            padding: 20px 0;
+            transition: all 0.3s;
+            height: 100vh;
+            position: fixed;
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .sidebar-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .sidebar-header h2 i {
+            background: var(--primary);
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+        }
+        
+        .nav-links {
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-bottom: 5px;
+        }
+        
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left: 3px solid var(--primary);
+        }
+        
+        .nav-links a i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .header h1 {
+            color: var(--secondary);
+            font-size: 1.8rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        /* Form Container */
+        .form-container {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .form-header h2 {
+            font-size: 1.6rem;
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+        
+        .form-header p {
+            color: var(--text-light);
+        }
+        
+        .form-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .section-title {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--primary);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text);
+        }
+        
+        .form-group input, 
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus, 
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+        }
+        
+        .form-group .input-hint {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+        
+        /* Search Section */
+        .search-section {
+            background: rgba(26, 115, 232, 0.05);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .search-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-container input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        
+        .search-container button {
+            padding: 12px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        /* Upload Areas */
+        .upload-area {
+            text-align: center;
+            padding: 30px;
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(26, 115, 232, 0.05);
+        }
+        
+        .upload-area i {
+            font-size: 3rem;
+            color: var(--text-light);
+            margin-bottom: 15px;
+        }
+        
+        .upload-area h4 {
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+        
+        .upload-area p {
+            color: var(--text-light);
+            margin-bottom: 15px;
+        }
+        
+        .preview-container {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .preview-box {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .preview-box h4 {
+            margin-bottom: 10px;
+        }
+        
+        .preview {
+            width: 100%;
+            height: 180px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            display: none;
+        }
+        
+        .id-preview {
+            background-color: #f8f9fa;
+        }
+        
+        .signature-preview {
+            background-color: #f8f9fa;
+        }
+        
+        /* Form Buttons */
+        .form-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-cancel {
+            background: #f5f7fa;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-cancel:hover {
+            background: #eaeef5;
+        }
+        
+        .btn-issue {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-issue:hover {
+            background: #218838;
+        }
+        
+        /* Success Popup */
+        .success-popup {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #28a745;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease-out, fadeOut 0.5s ease-in 3s forwards;
+        }
+        
+        .success-popup i {
+            font-size: 1.5rem;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+            }
+        }
+        
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+            display: none;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(26, 115, 232, 0.2);
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Search Results */
+        .search-results {
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .result-item {
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 10px;
+            background-color: var(--card-bg);
+            transition: all 0.2s;
+        }
+        
+        .result-item:hover {
+            border-color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .result-item h4 {
+            color: var(--secondary);
+            margin-bottom: 5px;
+        }
+        
+        .result-item p {
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+        
+        .result-item button {
+            padding: 8px 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .result-item button:hover {
+            background: var(--secondary);
+        }
+        
+        /* Selected Individual Display */
+        .selected-individual {
+            background: rgba(40, 167, 69, 0.1);
+            border: 1px solid var(--success);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .selected-individual h4 {
+            color: var(--success);
+            margin-bottom: 5px;
+        }
+        
+        .selected-individual p {
+            color: var(--text);
+            margin-bottom: 5px;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 80px;
+                overflow: hidden;
+            }
+            
+            .sidebar-header h2 span, .nav-links a span {
+                display: none;
+            }
+            
+            .sidebar-header h2 i {
+                margin: 0 auto;
+            }
+            
+            .nav-links a {
+                justify-content: center;
+                padding: 15px 0;
+            }
+            
+            .nav-links a i {
+                margin: 0;
+                font-size: 1.2rem;
+            }
+            
+            .main-content {
+                margin-left: 80px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .preview-container {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .search-container {
+                flex-direction: column;
+            }
+            
+            .form-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-landmark"></i> <span>Kebele Admin</span></h2>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+            <li><a href="addIndividual.html"><i class="fas fa-user-plus"></i> <span>Add Individual</span></a></li>
+            <li><a href="addFamily.html"><i class="fas fa-users"></i> <span>Add Family</span></a></li>
+            <li><a href="addHouse.html"><i class="fas fa-home"></i> <span>Add House</span></a></li>
+            <li><a href="addIdCard.html" class="active"><i class="fas fa-id-card"></i> <span>Add ID Card</span></a></li>
+            <li><a href="listOfIndividuals.html"><i class="fas fa-list"></i> <span>List Individuals</span></a></li>
+            <li><a href="listOfFamilies.html"><i class="fas fa-list-ol"></i> <span>List Families</span></a></li>
+            <li><a href="search.html"><i class="fas fa-search"></i> <span>Search</span></a></li>
+            <li><a href="settings.html"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <h1>Add ID Card</h1>
+            <div class="user-info">
+                <div class="user-avatar">AM</div>
+                <span>Admin Manager</span>
+            </div>
+        </div>
+
+        <div class="form-container">
+            <div class="form-header">
+                <h2>Issue New ID Card</h2>
+                <p>Fill in the information below to issue a new ID card</p>
+            </div>
+
+            <!-- Individual Search Section -->
+            <div class="search-section">
+                <div class="section-title">
+                    <i class="fas fa-search"></i>
+                    <h3>Find Individual</h3>
+                </div>
+                <p>Search for an individual to issue an ID card for</p>
+                
+                <div class="search-container">
+                    <input type="text" id="searchInput" placeholder="Search by name or ID...">
+                    <button id="searchButton">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+                
+                <div class="search-results" id="searchResults">
+                    <!-- Search results will appear here -->
+                </div>
+                
+                <div class="selected-individual" id="selectedIndividual">
+                    <!-- Selected individual will appear here -->
+                </div>
+            </div>
+
+            <form id="idcard-form">
+                <!-- Hidden field for individual ID -->
+                <input type="hidden" id="individualId" name="individualId" value="">
+                
+                <!-- ID Card Information Section -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-id-card"></i>
+                        <h3>ID Card Information</h3>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="idNumber">ID Card Number</label>
+                            <input type="text" id="idNumber" name="idNumber" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="issueDate">Issue Date</label>
+                            <input type="date" id="issueDate" name="issueDate" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="expiryDate">Expiry Date</label>
+                            <input type="date" id="expiryDate" name="expiryDate" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="idType">ID Card Type</label>
+                            <select id="idType" name="idType" required>
+                                <option value="">Select ID Type</option>
+                                <option value="national">National ID</option>
+                                <option value="kebele" selected>Kebele ID</option>
+                                <option value="student">Student ID</option>
+                                <option value="employee">Employee ID</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>ID Card Photo</label>
+                        <div class="upload-area" id="photo-upload-area">
+                            <i class="fas fa-camera"></i>
+                            <h4>Upload ID Card Photo</h4>
+                            <p>Click to upload photo or drag and drop</p>
+                            <p>JPG, PNG or GIF (Max 5MB)</p>
+                            <button type="button" class="btn" style="background: #f0f4f8; color: var(--text); margin-top: 15px;">
+                                <i class="fas fa-folder-open"></i> Select Photo
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="preview-container">
+                        <div class="preview-box">
+                            <h4>Photo Preview</h4>
+                            <div class="preview id-preview" id="photo-preview"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Signature Section -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-signature"></i>
+                        <h3>Signature (Optional)</h3>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="upload-area" id="signature-upload-area">
+                            <i class="fas fa-pen"></i>
+                            <h4>Upload Signature</h4>
+                            <p>Click to upload signature or drag and drop</p>
+                            <p>PNG or SVG format recommended</p>
+                            <button type="button" class="btn" style="background: #f0f4f8; color: var(--text); margin-top: 15px;">
+                                <i class="fas fa-folder-open"></i> Select Signature
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="preview-container">
+                        <div class="preview-box">
+                            <h4>Signature Preview</h4>
+                            <div class="preview signature-preview" id="signature-preview"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Additional Information Section -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-info-circle"></i>
+                        <h3>Additional Information</h3>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="bloodType">Blood Type (Optional)</label>
+                            <select id="bloodType" name="bloodType">
+                                <option value="">Select Blood Type</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="emergencyContact">Emergency Contact (Optional)</label>
+                            <input type="text" id="emergencyContact" name="emergencyContact" placeholder="Name and phone number">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="remarks">Remarks</label>
+                        <textarea id="remarks" name="remarks" placeholder="Enter any additional information about this ID card"></textarea>
+                    </div>
+                </div>
+                
+                <!-- Form Buttons -->
+                <div class="form-buttons">
+                    <button type="button" class="btn btn-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-issue">
+                        <i class="fas fa-id-card"></i> Issue ID Card
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default dates
+            const today = new Date();
+            const expiryDate = new Date();
+            expiryDate.setFullYear(today.getFullYear() + 5);
+
+            document.getElementById('issueDate').valueAsDate = today;
+            document.getElementById('expiryDate').valueAsDate = expiryDate;
+
+            let selectedIndividual = null;
+
+            // Search functionality
+            const searchInput = document.getElementById('searchInput');
+            const searchButton = document.getElementById('searchButton');
+            const searchResults = document.getElementById('searchResults');
+            const selectedIndividualDiv = document.getElementById('selectedIndividual');
+
+            async function searchIndividuals() {
+                const query = searchInput.value.trim();
+                if (query.length < 2) {
+                    alert('Please enter at least 2 characters to search');
+                    return;
+                }
+
+                const loadingOverlay = document.getElementById('loading-overlay');
+                loadingOverlay.style.display = 'flex';
+
+                try {
+                    // Update the URL/port if your backend uses a different one
+                    const response = await fetch(`http://localhost:3000/individuals?search=${encodeURIComponent(query)}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                    const results = await response.json();
+
+                    searchResults.innerHTML = '';
+                    if (!Array.isArray(results) || results.length === 0) {
+                        searchResults.innerHTML = '<p>No individuals found. Please try a different search term.</p>';
+                        searchResults.style.display = 'block';
+                        return;
+                    }
+
+                    results.forEach(individual => {
+                        const resultItem = document.createElement('div');
+                        resultItem.className = 'result-item';
+                        resultItem.innerHTML = `
+                            <h4>${individual.first_name || individual.firstName} ${individual.last_name || individual.lastName}</h4>
+                            <p>ID: ${individual.id} | Phone: ${individual.phone || individual.phone_number || ''}</p>
+                            <button data-id="${individual.id}" data-name="${individual.first_name || individual.firstName} ${individual.last_name || individual.lastName}" data-phone="${individual.phone || individual.phone_number || ''}">
+                                Select
+                            </button>
+                        `;
+                        searchResults.appendChild(resultItem);
+                    });
+
+                    searchResults.style.display = 'block';
+
+                    document.querySelectorAll('.result-item button').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const id = this.getAttribute('data-id');
+                            const name = this.getAttribute('data-name');
+                            const phone = this.getAttribute('data-phone');
+                            selectedIndividual = { id, name, phone };
+                            selectedIndividualDiv.innerHTML = `
+                                <h4>Selected Individual</h4>
+                                <p><strong>Name:</strong> ${name}</p>
+                                <p><strong>ID:</strong> ${id}</p>
+                                <p><strong>Phone:</strong> ${phone}</p>
+                            `;
+                            selectedIndividualDiv.style.display = 'block';
+                            searchResults.style.display = 'none';
+                            document.getElementById('individualId').value = id;
+                            document.getElementById('idNumber').value = `ID${id}`;
+                        });
+                    });
+
+                } catch (error) {
+                    console.error('Error:', error);
+                    searchResults.innerHTML = `<p>Error searching individuals: ${error.message}</p>`;
+                    searchResults.style.display = 'block';
+                } finally {
+                    loadingOverlay.style.display = 'none';
+                }
+            }
+
+            searchButton.addEventListener('click', searchIndividuals);
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    searchIndividuals();
+                }
+            });
+
+            // Photo upload functionality (placeholder)
+            const photoUpload = document.getElementById('photo-upload-area');
+            const photoPreview = document.getElementById('photo-preview');
+            photoUpload.addEventListener('click', function() {
+                photoPreview.style.display = 'block';
+                photoPreview.style.backgroundImage = "url('https://via.placeholder.com/300x380?text=ID+Photo')";
+                this.querySelector('i').style.display = 'none';
+                this.querySelector('h4').style.display = 'none';
+                this.querySelector('p').style.display = 'none';
+                this.querySelector('button').style.display = 'none';
+            });
+
+            // Signature upload functionality (placeholder)
+            const signatureUpload = document.getElementById('signature-upload-area');
+            const signaturePreview = document.getElementById('signature-preview');
+            signatureUpload.addEventListener('click', function() {
+                signaturePreview.style.display = 'block';
+                signaturePreview.style.backgroundImage = "url('https://via.placeholder.com/400x150?text=Signature')";
+                this.querySelector('i').style.display = 'none';
+                this.querySelector('h4').style.display = 'none';
+                this.querySelector('p').style.display = 'none';
+                this.querySelector('button').style.display = 'none';
+            });
+
+            // Form submission
+            const form = document.getElementById('idcard-form');
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const idNumber = document.getElementById('idNumber').value;
+                const idType = document.getElementById('idType').value;
+                const individualId = document.getElementById('individualId').value;
+
+                if (!idNumber || !idType || !individualId) {
+                    alert('Please fill in all required fields and select an individual');
+                    return;
+                }
+
+                const loadingOverlay = document.getElementById('loading-overlay');
+                loadingOverlay.style.display = 'flex';
+
+                try {
+                    // Prepare the data to match the backend format
+                    const formData = {
+                        id_number: idNumber,
+                        issue_date: document.getElementById('issueDate').value,
+                        expiry_date: document.getElementById('expiryDate').value,
+                        id_type: idType,
+                        individual_id: parseInt(individualId),
+                        photo_url: "https://example.com/photos/id987654.jpg", // Placeholder
+                        signature_url: "https://example.com/signatures/id987654.png", // Placeholder
+                        blood_type: document.getElementById('bloodType').value || null,
+                        emergency_contact: document.getElementById('emergencyContact').value || null,
+                        remarks: document.getElementById('remarks').value || null
+                    };
+
+                    // Update the URL/port if your backend uses a different one
+                    const response = await fetch('http://localhost:3000/idcards', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(formData)
+                    });
+
+                    if (!response.ok) {
+                        let errorMsg = 'Unknown error';
+                        try {
+                            const errData = await response.json();
+                            errorMsg = errData.message || JSON.stringify(errData);
+                        } catch {}
+                        throw new Error(`HTTP error! Status: ${response.status} - ${errorMsg}`);
+                    }
+
+                    const result = await response.json();
+
+                    showSuccessPopup('ID Card issued successfully!');
+
+                    form.reset();
+                    photoPreview.style.display = 'none';
+                    signaturePreview.style.display = 'none';
+
+                    // Reset upload areas
+                    photoUpload.querySelector('i').style.display = 'block';
+                    photoUpload.querySelector('h4').style.display = 'block';
+                    photoUpload.querySelector('p').style.display = 'block';
+                    photoUpload.querySelector('button').style.display = 'inline-block';
+
+                    signatureUpload.querySelector('i').style.display = 'block';
+                    signatureUpload.querySelector('h4').style.display = 'block';
+                    signatureUpload.querySelector('p').style.display = 'block';
+                    signatureUpload.querySelector('button').style.display = 'inline-block';
+
+                    searchInput.value = '';
+                    searchResults.style.display = 'none';
+                    selectedIndividualDiv.style.display = 'none';
+                    selectedIndividual = null;
+                    document.getElementById('individualId').value = '';
+
+                    document.getElementById('issueDate').valueAsDate = today;
+                    document.getElementById('expiryDate').valueAsDate = expiryDate;
+
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert(`Failed to issue ID card: ${error.message}`);
+                } finally {
+                    loadingOverlay.style.display = 'none';
+                }
+            });
+
+            function showSuccessPopup(message) {
+                const popup = document.createElement('div');
+                popup.className = 'success-popup';
+                popup.innerHTML = `
+                    <i class="fas fa-check-circle"></i>
+                    <div>${message}</div>
+                `;
+                document.body.appendChild(popup);
+                setTimeout(() => {
+                    popup.remove();
+                }, 3500);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Family - Ginjo Guduru Kebele Administration</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --secondary: #0d47a1;
+            --accent: #4caf50;
+            --light-bg: #f5f7fa;
+            --dark-bg: #1e293b;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --text-light: #666666;
+            --border: #e0e0e0;
+            --success: #28a745;
+            --warning: #ff9800;
+            --danger: #e53935;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background: var(--dark-bg);
+            color: white;
+            padding: 20px 0;
+            transition: all 0.3s;
+            height: 100vh;
+            position: fixed;
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .sidebar-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .sidebar-header h2 i {
+            background: var(--primary);
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+        }
+        
+        .nav-links {
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-bottom: 5px;
+        }
+        
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left: 3px solid var(--primary);
+        }
+        
+        .nav-links a i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .header h1 {
+            color: var(--secondary);
+            font-size: 1.8rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        /* Form Container */
+        .form-container {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .form-header h2 {
+            font-size: 1.6rem;
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+        
+        .form-header p {
+            color: var(--text-light);
+        }
+        
+        .form-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .section-title {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--primary);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text);
+        }
+        
+        .form-group input, 
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus, 
+        .form-group select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+        }
+        
+        .form-group .input-hint {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+        
+        /* Family Members Table */
+        .members-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .members-table th {
+            background: var(--light-bg);
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text);
+            border-bottom: 2px solid var(--border);
+        }
+        
+        .members-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .members-table input,
+        .members-table select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+        }
+        
+        .add-member-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: rgba(26, 115, 232, 0.1);
+            color: var(--primary);
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .add-member-btn:hover {
+            background: rgba(26, 115, 232, 0.2);
+        }
+        
+        /* Form Buttons */
+        .form-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-cancel {
+            background: #f5f7fa;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-cancel:hover {
+            background: #eaeef5;
+        }
+        
+        .btn-register {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-register:hover {
+            background: #218838;
+        }
+        
+        /* Success Popup */
+        .success-popup {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #28a745;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease-out, fadeOut 0.5s ease-in 3s forwards;
+        }
+        
+        .success-popup i {
+            font-size: 1.5rem;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+            }
+        }
+        
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+            display: none;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(26, 115, 232, 0.2);
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 80px;
+                overflow: hidden;
+            }
+            
+            .sidebar-header h2 span, .nav-links a span {
+                display: none;
+            }
+            
+            .sidebar-header h2 i {
+                margin: 0 auto;
+            }
+            
+            .nav-links a {
+                justify-content: center;
+                padding: 15px 0;
+            }
+            
+            .nav-links a i {
+                margin: 0;
+                font-size: 1.2rem;
+            }
+            
+            .main-content {
+                margin-left: 80px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .form-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .success-popup {
+                top: 10px;
+                right: 10px;
+                left: 10px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-landmark"></i> <span>Kebele Admin</span></h2>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+            <li><a href="addIndividual.html"><i class="fas fa-user-plus"></i> <span>Add Individual</span></a></li>
+            <li><a href="addFamily.html" class="active"><i class="fas fa-users"></i> <span>Add Family</span></a></li>
+            <li><a href="addHouse.html"><i class="fas fa-home"></i> <span>Add House</span></a></li>
+            <li><a href="addIdCard.html"><i class="fas fa-id-card"></i> <span>Add ID Card</span></a></li>
+            <li><a href="listOfIndividuals.html"><i class="fas fa-list"></i> <span>List Individuals</span></a></li>
+            <li><a href="listOfFamilies.html"><i class="fas fa-list-ol"></i> <span>List Families</span></a></li>
+            <li><a href="search.html"><i class="fas fa-search"></i> <span>Search</span></a></li>
+            <li><a href="settings.html"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <h1>Add Family</h1>
+            <div class="user-info">
+                <div class="user-avatar">AM</div>
+                <span>Admin Manager</span>
+            </div>
+        </div>
+
+        <div class="form-container">
+            <div class="form-header">
+                <h2>Register New Family</h2>
+                <p>Fill in the information below to register a new family in the system</p>
+            </div>
+
+            <form id="family-form">
+                <!-- Family Information Section -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-home"></i>
+                        <h3>Family Information</h3>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="familyNumber">Family Number</label>
+                            <input type="text" id="familyNumber" name="familyNumber" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="houseNumber">House Number</label>
+                            <input type="text" id="houseNumber" name="houseNumber" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Family Head Information Section -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-user"></i>
+                        <h3>Family Head Information</h3>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="headFirstName">First Name</label>
+                            <input type="text" id="headFirstName" name="headFirstName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="headLastName">Last Name</label>
+                            <input type="text" id="headLastName" name="headLastName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="headGender">Gender</label>
+                            <select id="headGender" name="headGender" required>
+                                <option value="">Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="headId">ID Number (if exists)</label>
+                            <input type="text" id="headId" name="headId">
+                            <div class="input-hint">Leave blank if the family head is not registered yet</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="headPhone">Phone Number</label>
+                            <input type="tel" id="headPhone" name="headPhone" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Family Members Section -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-users"></i>
+                        <h3>Family Members</h3>
+                    </div>
+                    
+                    <table class="members-table">
+                        <thead>
+                            <tr>
+                                <th>Member Name</th>
+                                <th>Relationship</th>
+                                <th>ID (if exists)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="members-list">
+                            <!-- Initial row for the family head -->
+                            <tr>
+                                <td>
+                                    <input type="text" placeholder="Member Name" value="Family Head" readonly>
+                                </td>
+                                <td>
+                                    <select>
+                                        <option value="head" selected>Head</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="text" placeholder="ID Number" id="head-id-field">
+                                </td>
+                            </tr>
+                            <!-- Additional members will be added here -->
+                        </tbody>
+                    </table>
+                    
+                    <button type="button" class="add-member-btn" id="add-member">
+                        <i class="fas fa-plus"></i> Add Another Member
+                    </button>
+                </div>
+                
+                <!-- Address Information Section -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <h3>Address Information</h3>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="zone">Zone</label>
+                            <input type="text" id="zone" name="zone" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="kebele">Kebele</label>
+                            <input type="text" id="kebele" name="kebele" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="city">City/Town</label>
+                            <input type="text" id="city" name="city" value="Ginjo Guduru" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="region">Region</label>
+                            <input type="text" id="region" name="region" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Form Buttons -->
+                <div class="form-buttons">
+                    <button type="button" class="btn btn-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-register">
+                        <i class="fas fa-users"></i> Register Family
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+   <script>
+    // Member counter for IDs
+    let memberCount = 1;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Connect head ID input to the head ID field in members table
+        const headIdInput = document.getElementById('headId');
+        const headIdField = document.getElementById('head-id-field');
+
+        headIdInput.addEventListener('input', function() {
+            headIdField.value = this.value;
+        });
+
+        // Add member functionality
+        const addMemberBtn = document.getElementById('add-member');
+        const membersList = document.getElementById('members-list');
+
+        addMemberBtn.addEventListener('click', function() {
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td>
+                    <input type="text" placeholder="Member Name" required>
+                </td>
+                <td>
+                    <select required>
+                        <option value="">Select Relationship</option>
+                        <option value="spouse">Spouse</option>
+                        <option value="child">Child</option>
+                        <option value="parent">Parent</option>
+                        <option value="sibling">Sibling</option>
+                        <option value="other">Other Relative</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="text" placeholder="ID Number">
+                </td>
+            `;
+            membersList.appendChild(newRow);
+            memberCount++;
+        });
+
+        // Form submission
+        const form = document.getElementById('family-form');
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Basic validation
+            const familyNumber = document.getElementById('familyNumber').value;
+            const headFirstName = document.getElementById('headFirstName').value;
+
+            if (!familyNumber || !headFirstName) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            // Validate at least one family member
+            const memberRows = membersList.querySelectorAll('tr');
+            if (memberRows.length < 1) {
+                alert('Please add at least one family member (the head is required)');
+                return;
+            }
+
+            // Validate member information
+            let validMembers = true;
+            memberRows.forEach(row => {
+                const nameInput = row.querySelector('input[type="text"]');
+                const relationshipSelect = row.querySelector('select');
+                if (nameInput && nameInput.required && !nameInput.value) validMembers = false;
+                if (relationshipSelect && relationshipSelect.required && !relationshipSelect.value) validMembers = false;
+            });
+
+            if (!validMembers) {
+                alert('Please fill in all required member information');
+                return;
+            }
+
+            // Show loading overlay
+            const loadingOverlay = document.getElementById('loading-overlay');
+            loadingOverlay.style.display = 'flex';
+
+            try {
+                // Prepare the data to match the backend format
+                const formData = {
+                    family_number: familyNumber,
+                    house_number: document.getElementById('houseNumber').value,
+                    head_first_name: headFirstName,
+                    head_last_name: document.getElementById('headLastName').value,
+                    head_gender: document.getElementById('headGender').value,
+                    head_id: document.getElementById('headId').value || null,
+                    head_phone: document.getElementById('headPhone').value,
+                    zone: document.getElementById('zone').value,
+                    kebele: document.getElementById('kebele').value,
+                    city: document.getElementById('city').value,
+                    region: document.getElementById('region').value,
+                    members: []
+                };
+
+                // Add all family members from the table
+                memberRows.forEach((row) => {
+                    const inputs = row.querySelectorAll('input');
+                    const selects = row.querySelectorAll('select');
+                    formData.members.push({
+                        name: inputs[0].value,
+                        relationship: selects[0].value,
+                        id: inputs[1].value || null
+                    });
+                });
+
+                // ✅ Updated API endpoint for PHP backend
+                const response = await fetch('http://localhost/kebele-admin/api/families.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (!response.ok) {
+                    let errorMsg = 'Unknown error';
+                    try {
+                        const errData = await response.json();
+                        errorMsg = errData.message || JSON.stringify(errData);
+                    } catch {}
+                    throw new Error(`HTTP error! Status: ${response.status} - ${errorMsg}`);
+                }
+
+                const result = await response.json();
+
+                // Show success popup
+                showSuccessPopup('Family created successfully!');
+
+                // Reset form
+                form.reset();
+
+                // Reset members list (keep only head)
+                membersList.innerHTML = `
+                    <tr>
+                        <td>
+                            <input type="text" placeholder="Member Name" value="Family Head" readonly>
+                        </td>
+                        <td>
+                            <select>
+                                <option value="head" selected>Head</option>
+                            </select>
+                        </td>
+                        <td>
+                            <input type="text" placeholder="ID Number" id="head-id-field">
+                        </td>
+                    </tr>
+                `;
+                memberCount = 1;
+
+                // Reset the city to default value
+                document.getElementById('city').value = "Ginjo Guduru";
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert(`Failed to register family: ${error.message}`);
+            } finally {
+                // Hide loading overlay
+                loadingOverlay.style.display = 'none';
+            }
+        });
+
+        // Function to show success popup
+        function showSuccessPopup(message) {
+            const popup = document.createElement('div');
+            popup.className = 'success-popup';
+            popup.innerHTML = `
+                <i class="fas fa-check-circle"></i>
+                <div>${message}</div>
+            `;
+
+            document.body.appendChild(popup);
+
+            // Remove popup after animation completes
+            setTimeout(() => {
+                popup.remove();
+            }, 3500);
+        }
+    });
+</script>
+
+</body>
+</html>

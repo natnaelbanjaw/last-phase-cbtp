@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>List Individuals - Ginjo Guduru Kebele Administration</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --secondary: #0d47a1;
+            --accent: #4caf50;
+            --light-bg: #f5f7fa;
+            --dark-bg: #1e293b;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --text-light: #666666;
+            --border: #e0e0e0;
+            --success: #28a745;
+            --warning: #ff9800;
+            --danger: #e53935;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background: var(--dark-bg);
+            color: white;
+            padding: 20px 0;
+            transition: all 0.3s;
+            height: 100vh;
+            position: fixed;
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .sidebar-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .sidebar-header h2 i {
+            background: var(--primary);
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+        }
+        
+        .nav-links {
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-bottom: 5px;
+        }
+        
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left: 3px solid var(--primary);
+        }
+        
+        .nav-links a i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .header h1 {
+            color: var(--secondary);
+            font-size: 1.8rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        /* Page Title */
+        .page-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .page-title i {
+            color: var(--primary);
+        }
+        
+        /* Page Description */
+        .page-description {
+            color: var(--text-light);
+            margin-bottom: 30px;
+        }
+        
+        /* Filters Section */
+        .filters-section {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+        
+        .filter-group {
+            margin-bottom: 15px;
+        }
+        
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text);
+        }
+        
+        .filter-group input, 
+        .filter-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .filter-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        
+        .btn-clear {
+            background: #f5f7fa;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-apply {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Table Section */
+        .table-container {
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+        
+        .table-header {
+            padding: 15px 20px;
+            background: var(--light-bg);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .table-title {
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        .search-container {
+            position: relative;
+            width: 300px;
+        }
+        
+        .search-container input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+        
+        .search-container i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text);
+            border-bottom: 2px solid var(--border);
+        }
+        
+        .table td {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+        
+        .individual-info {
+            margin-bottom: 5px;
+        }
+        
+        .individual-email {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .status-issued {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--success);
+        }
+        
+        .status-pending {
+            background: rgba(255, 152, 0, 0.1);
+            color: var(--warning);
+        }
+        
+        .status-not-issued {
+            background: rgba(229, 57, 53, 0.1);
+            color: var(--danger);
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--light-bg);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .action-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border);
+        }
+        
+        .pagination-info {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .pagination-btn {
+            padding: 8px 15px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .pagination-btn:hover {
+            background: var(--light-bg);
+        }
+        
+        .pagination-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+            display: none;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(26, 115, 232, 0.2);
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .filters-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 80px;
+                overflow: hidden;
+            }
+            
+            .sidebar-header h2 span, .nav-links a span {
+                display: none;
+            }
+            
+            .sidebar-header h2 i {
+                margin: 0 auto;
+            }
+            
+            .nav-links a {
+                justify-content: center;
+                padding: 15px 0;
+            }
+            
+            .nav-links a i {
+                margin: 0;
+                font-size: 1.2rem;
+            }
+            
+            .main-content {
+                margin-left: 80px;
+            }
+            
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .search-container {
+                width: 100%;
+                margin-top: 15px;
+            }
+            
+            .table-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .pagination {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-landmark"></i> <span>Kebele Admin</span></h2>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+            <li><a href="addIndividual.html"><i class="fas fa-user-plus"></i> <span>Add Individual</span></a></li>
+            <li><a href="addFamily.html"><i class="fas fa-users"></i> <span>Add Family</span></a></li>
+            <li><a href="addHouse.html"><i class="fas fa-home"></i> <span>Add House</span></a></li>
+            <li><a href="addIdCard.html"><i class="fas fa-id-card"></i> <span>Add ID Card</span></a></li>
+            <li><a href="listOfIndividuals.html" class="active"><i class="fas fa-list"></i> <span>List Individuals</span></a></li>
+            <li><a href="listOfFamilies.html"><i class="fas fa-list-ol"></i> <span>List Families
+            <li><a href="search.html"><i class="fas fa-search"></i> <span>Search</span></a></li>
+            <li><a href="settings.html"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <h1>List Individuals</h1>
+            <div class="user-info">
+                <div class="user-avatar">AM</div>
+                <span>Admin Manager</span>
+            </div>
+        </div>
+
+        <div class="page-title">
+            <i class="fas fa-users"></i>
+            <h2>Individuals</h2>
+        </div>
+        
+        <div class="page-description">
+            List of all registered individuals in the kebele.
+        </div>
+        
+        <!-- Filters Section -->
+        <div class="filters-section">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label for="search-name">Search by name</label>
+                    <input type="text" id="search-name" placeholder="Enter name">
+                </div>
+                
+                <div class="filter-group">
+                    <label for="filter-gender">Gender</label>
+                    <select id="filter-gender">
+                        <option value="all">All</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="filter-zone">Zone</label>
+                    <select id="filter-zone">
+                        <option value="all">All Zones</option>
+                        <option value="zone1">Zone 1</option>
+                        <option value="zone2">Zone 2</option>
+                        <option value="zone3">Zone 3</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="filter-education">Education</label>
+                    <select id="filter-education">
+                        <option value="all">All Levels</option>
+                        <option value="primary">Primary</option>
+                        <option value="secondary">Secondary</option>
+                        <option value="diploma">Diploma</option>
+                        <option value="bachelor">Bachelor's</option>
+                        <option value="masters">Master's</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="filter-buttons">
+                <button class="filter-btn btn-clear" id="clear-filters">Clear Filters</button>
+                <button class="filter-btn btn-apply" id="apply-filters">Apply Filters</button>
+            </div>
+        </div>
+        
+        <!-- Table Section -->
+        <div class="table-container">
+            <div class="table-header">
+                <div class="table-title">Registered Individuals</div>
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="table-search" placeholder="Search individuals...">
+                </div>
+            </div>
+            
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Occupation</th>
+                        <th>Family #</th>
+                        <th>House #</th>
+                        <th>ID Card</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="individuals-table-body">
+                    <!-- Data will be populated dynamically -->
+                </tbody>
+            </table>
+            
+            <div class="pagination">
+                <div class="pagination-info" id="pagination-info">Loading data...</div>
+                <div class="pagination-controls" id="pagination-controls">
+                    <!-- Pagination buttons will be added dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+   <script>
+    // State for pagination and filters
+    let currentPage = 1;
+    const itemsPerPage = 5;
+    let totalItems = 0;
+    let totalPages = 1;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initial load
+        fetchIndividuals(currentPage);
+
+        // Apply filters
+        document.getElementById('apply-filters').addEventListener('click', function() {
+            currentPage = 1;
+            fetchIndividuals(currentPage);
+        });
+
+        // Clear filters
+        document.getElementById('clear-filters').addEventListener('click', function() {
+            document.getElementById('search-name').value = '';
+            document.getElementById('filter-gender').value = 'all';
+            document.getElementById('filter-zone').value = 'all';
+            document.getElementById('filter-education').value = 'all';
+            currentPage = 1;
+            fetchIndividuals(currentPage);
+        });
+
+        // Table search (Enter key)
+        document.getElementById('table-search').addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                currentPage = 1;
+                fetchIndividuals(currentPage);
+            }
+        });
+    });
+
+    // Fetch individuals from backend
+    async function fetchIndividuals(page) {
+        const loadingOverlay = document.getElementById('loading-overlay');
+        loadingOverlay.style.display = 'flex';
+
+        try {
+            // Collect filters
+            const filters = {
+                name: document.getElementById('search-name').value.trim(),
+                gender: document.getElementById('filter-gender').value,
+                zone: document.getElementById('filter-zone').value,
+                education: document.getElementById('filter-education').value,
+                search: document.getElementById('table-search').value.trim(),
+                page: page,
+                limit: itemsPerPage
+            };
+
+            // Build query string for GET request
+            const params = new URLSearchParams();
+            if (filters.name) params.append('name', filters.name);
+            if (filters.gender && filters.gender !== 'all') params.append('gender', filters.gender);
+            if (filters.zone && filters.zone !== 'all') params.append('zone', filters.zone);
+            if (filters.education && filters.education !== 'all') params.append('education', filters.education);
+            if (filters.search) params.append('search', filters.search);
+            params.append('page', filters.page);
+            params.append('limit', filters.limit);
+
+            // Update the URL/port if your backend uses a different one
+            const response = await fetch(`http://localhost:3000/individuals?${params.toString()}`);
+            if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+
+            const result = await response.json();
+
+            // Expecting { data: [...], total: n }
+            const individuals = result.data || [];
+            totalItems = result.total || individuals.length;
+            totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
+
+            // Update pagination info
+            const startItem = (page - 1) * itemsPerPage + 1;
+            const endItem = Math.min(page * itemsPerPage, totalItems);
+            document.getElementById('pagination-info').textContent =
+                `Showing ${startItem} to ${endItem} of ${totalItems} results`;
+
+            updatePaginationControls(page);
+            populateTable(individuals);
+
+        } catch (error) {
+            console.error('Error:', error);
+            document.getElementById('individuals-table-body').innerHTML = `
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 30px; color: var(--danger)">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 15px;"></i>
+                        <h3>Error loading data</h3>
+                        <p>${error.message}</p>
+                        <button onclick="fetchIndividuals(currentPage)" style="margin-top: 15px; padding: 8px 20px; background: var(--primary); color: white; border: none; border-radius: 6px; cursor: pointer;">
+                            Retry
+                        </button>
+                    </td>
+                </tr>
+            `;
+            document.getElementById('pagination-info').textContent = 'Error loading data';
+        } finally {
+            loadingOverlay.style.display = 'none';
+        }
+    }
+
+    // Populate table with individuals
+    function populateTable(individuals) {
+        const tableBody = document.getElementById('individuals-table-body');
+        if (!individuals.length) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 30px;">
+                        <i class="fas fa-user-slash" style="font-size: 2rem; color: var(--text-light); margin-bottom: 15px;"></i>
+                        <h3>No individuals found</h3>
+                        <p>Try adjusting your search or filter criteria</p>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        let tableHTML = '';
+        individuals.forEach(individual => {
+            // Determine ID card status
+            let statusClass = 'status-not-issued';
+            let statusText = 'Not Issued';
+            if (individual.idCardStatus === 'Issued') {
+                statusClass = 'status-issued';
+                statusText = 'Issued';
+            } else if (individual.idCardStatus === 'Pending') {
+                statusClass = 'status-pending';
+                statusText = 'Pending';
+            }
+
+            tableHTML += `
+                <tr>
+                    <td>
+                        <div class="individual-info">${individual.firstName || individual.first_name} ${individual.lastName || individual.last_name}</div>
+                        <div class="individual-email">${individual.email || ''}</div>
+                    </td>
+                    <td>${individual.age || ''}</td>
+                    <td>${individual.gender ? (individual.gender.charAt(0).toUpperCase() + individual.gender.slice(1)) : ''}</td>
+                    <td>${individual.occupation || ''}</td>
+                    <td>${individual.familyNumber || individual.family_number || ''}</td>
+                    <td>${individual.houseNumber || individual.house_number || ''}</td>
+                    <td>
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <div class="action-btn" title="View" onclick="viewIndividual(${individual.id})">
+                                <i class="fas fa-eye"></i>
+                            </div>
+                            <div class="action-btn" title="Edit" onclick="editIndividual(${individual.id})">
+                                <i class="fas fa-edit"></i>
+                            </div>
+                            <div class="action-btn" title="Issue ID" onclick="issueIdCard(${individual.id})">
+                                <i class="fas fa-id-card"></i>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+        tableBody.innerHTML = tableHTML;
+    }
+
+    // Pagination controls
+    function updatePaginationControls(currentPage) {
+        const controlsContainer = document.getElementById('pagination-controls');
+        let controlsHTML = '';
+
+        // Previous button
+        controlsHTML += `
+            <button class="pagination-btn" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>
+                <i class="fas fa-chevron-left"></i>
+            </button>
+        `;
+
+        // Page numbers
+        const maxVisiblePages = 5;
+        let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+        let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+        if (endPage - startPage < maxVisiblePages - 1) {
+            startPage = Math.max(1, endPage - maxVisiblePages + 1);
+        }
+        for (let i = startPage; i <= endPage; i++) {
+            controlsHTML += `
+                <button class="pagination-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">
+                    ${i}
+                </button>
+            `;
+        }
+
+        // Next button
+        controlsHTML += `
+            <button class="pagination-btn" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        `;
+
+        controlsContainer.innerHTML = controlsHTML;
+    }
+
+    // Go to specific page
+    function goToPage(page) {
+        if (page < 1 || page > totalPages) return;
+        currentPage = page;
+        fetchIndividuals(page);
+    }
+
+    // Action functions
+    function viewIndividual(id) {
+        alert(`Viewing details for individual ID: ${id}`);
+    }
+    function editIndividual(id) {
+        alert(`Editing individual ID: ${id}`);
+    }
+    function issueIdCard(id) {
+        alert(`Issuing ID card for individual ID: ${id}`);
+    }
+</script>
+</body>
+</html>

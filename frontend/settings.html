@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Ginjo Guduru Kebele Administration</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --secondary: #0d47a1;
+            --accent: #4caf50;
+            --light-bg: #f5f7fa;
+            --dark-bg: #1e293b;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --text-light: #666666;
+            --border: #e0e0e0;
+            --success: #28a745;
+            --warning: #ff9800;
+            --danger: #e53935;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background: var(--dark-bg);
+            color: white;
+            padding: 20px 0;
+            transition: all 0.3s;
+            height: 100vh;
+            position: fixed;
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .sidebar-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .sidebar-header h2 i {
+            background: var(--primary);
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+        }
+        
+        .nav-links {
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-bottom: 5px;
+        }
+        
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left: 3px solid var(--primary);
+        }
+        
+        .nav-links a i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .header h1 {
+            color: var(--secondary);
+            font-size: 1.8rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        /* Settings Layout */
+        .settings-container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .settings-sidebar {
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 20px 0;
+        }
+        
+        .settings-nav {
+            list-style: none;
+        }
+        
+        .settings-nav li {
+            margin-bottom: 5px;
+        }
+        
+        .settings-nav a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--text);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        
+        .settings-nav a:hover, .settings-nav a.active {
+            background: rgba(26, 115, 232, 0.05);
+            color: var(--primary);
+            border-left: 3px solid var(--primary);
+        }
+        
+        .settings-nav a i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .settings-content {
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .section-title i {
+            color: var(--primary);
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: var(--text);
+        }
+        
+        .form-group input, 
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus, 
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+        }
+        
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .toggle-label {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+        
+        .toggle-label input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: var(--success);
+        }
+        
+        input:focus + .toggle-slider {
+            box-shadow: 0 0 1px var(--success);
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(30px);
+        }
+        
+        .toggle-text {
+            font-size: 0.95rem;
+            color: var(--text-light);
+        }
+        
+        .user-list {
+            list-style: none;
+            margin-top: 20px;
+        }
+        
+        .user-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .user-item img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 15px;
+            background: var(--light-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-weight: bold;
+        }
+        
+        .user-details {
+            flex: 1;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .user-role {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .user-action-btn {
+            padding: 8px 15px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--light-bg);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .user-action-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0d5fc7;
+        }
+        
+        .btn-secondary {
+            background: #f5f7fa;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-secondary:hover {
+            background: #eaeef5;
+        }
+        
+        .form-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 80px;
+                overflow: hidden;
+            }
+            
+            .sidebar-header h2 span, .nav-links a span {
+                display: none;
+            }
+            
+            .sidebar-header h2 i {
+                margin: 0 auto;
+            }
+            
+            .nav-links a {
+                justify-content: center;
+                padding: 15px 0;
+            }
+            
+            .nav-links a i {
+                margin: 0;
+                font-size: 1.2rem;
+            }
+            
+            .main-content {
+                margin-left: 80px;
+            }
+            
+            .settings-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .settings-sidebar {
+                display: none; /* Hide sidebar on mobile */
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-landmark"></i> <span>Kebele Admin</span></h2>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+            <li><a href="addIndividual.html"><i class="fas fa-user-plus"></i> <span>Add Individual</span></a></li>
+            <li><a href="addFamily.html"><i class="fas fa-users"></i> <span>Add Family</span></a></li>
+            <li><a href="addHouse.html"><i class="fas fa-home"></i> <span>Add House</span></a></li>
+            <li><a href="addIdCard.html"><i class="fas fa-id-card"></i> <span>Add ID Card</span></a></li>
+            <li><a href="listOfIndividuals.html"><i class="fas fa-list"></i> <span>List Individuals</span></a></li>
+            <li><a href="listOfFamilies.html"><i class="fas fa-list-ol"></i> <span>List Families</span></a></li>
+            <li><a href="search.html"><i class="fas fa-search"></i> <span>Search</span></a></li>
+            <li><a href="settings.html" class="active"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <h1>Settings</h1>
+            <div class="user-info">
+                <div class="user-avatar">AM</div>
+                <span>Admin Manager</span>
+            </div>
+        </div>
+
+        <div class="settings-container">
+            <div class="settings-sidebar">
+                <ul class="settings-nav">
+                    <li><a href="#general" class="active"><i class="fas fa-cog"></i> <span>General Settings</span></a></li>
+                    <li><a href="#users"><i class="fas fa-users-cog"></i> <span>User Management</span></a></li>
+                    <li><a href="#security"><i class="fas fa-shield-alt"></i> <span>Security</span></a></li>
+                    <li><a href="#backup"><i class="fas fa-database"></i> <span>Backup & Restore</span></a></li>
+                    <li><a href="#notifications"><i class="fas fa-bell"></i> <span>Notifications</span></a></li>
+                    <li><a href="#appearance"><i class="fas fa-paint-brush"></i> <span>Appearance</span></a></li>
+                    <li><a href="#advanced"><i class="fas fa-tools"></i> <span>Advanced</span></a></li>
+                </ul>
+            </div>
+
+            <div class="settings-content">
+                <!-- General Settings -->
+                <div id="general">
+                    <div class="section-title">
+                        <i class="fas fa-cog"></i>
+                        <h2>General Settings</h2>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="kebele-name">Kebele Name</label>
+                        <input type="text" id="kebele-name" value="Ginjo Guduru Kebele Administration">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="admin-email">Administrator Email</label>
+                        <input type="email" id="admin-email" value="admin@ginjoguduru.gov.et">
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="timezone">Timezone</label>
+                            <select id="timezone">
+                                <option value="africa/addis_ababa" selected>Africa/Addis Ababa (EAT)</option>
+                                <option value="africa/nairobi">Africa/Nairobi (EAT)</option>
+                                <option value="africa/cairo">Africa/Cairo (EET)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="date-format">Date Format</label>
+                            <select id="date-format">
+                                <option value="dd/mm/yyyy">DD/MM/YYYY</option>
+                                <option value="mm/dd/yyyy" selected>MM/DD/YYYY</option>
+                                <option value="yyyy-mm-dd">YYYY-MM-DD</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>System Preferences</label>
+                        <div class="toggle-group">
+                            <label class="toggle-label">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span class="toggle-text">Enable email notifications</span>
+                        </div>
+                        
+                        <div class="toggle-group">
+                            <label class="toggle-label">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span class="toggle-text">Enable audit logging</span>
+                        </div>
+                        
+                        <div class="toggle-group">
+                            <label class="toggle-label">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span class="toggle-text">Show recent activity on dashboard</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-buttons">
+                        <button class="btn btn-secondary">Cancel</button>
+                        <button class="btn btn-primary">Save Changes</button>
+                    </div>
+                </div>
+                
+                <!-- User Management -->
+                <div id="users" style="display: none;">
+                    <div class="section-title">
+                        <i class="fas fa-users-cog"></i>
+                        <h2>User Management</h2>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="new-user-role">Add New User</label>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <input type="text" placeholder="Full Name">
+                            </div>
+                            <div class="form-group">
+                                <input type="email" placeholder="Email Address">
+                            </div>
+                            <div class="form-group">
+                                <select>
+                                    <option value="">Select Role</option>
+                                    <option value="admin">Administrator</option>
+                                    <option value="manager">Manager</option>
+                                    <option value="clerk">Clerk</option>
+                                    <option value="viewer">Viewer</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <button class="btn btn-primary" style="width: 100%;">
+                                    <i class="fas fa-user-plus"></i> Add User
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="section-title" style="font-size: 1.2rem; margin-top: 30px;">
+                        <i class="fas fa-users"></i>
+                        <h3>Current Users</h3>
+                    </div>
+                    
+                    <ul class="user-list">
+                        <li class="user-item">
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='50' viewBox='0 0 24 24' fill='none' stroke='%231a73e8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'%3E%3C/path%3E%3Ccircle cx='12' cy='7' r='4'%3E%3C/circle%3E%3C/svg%3E" alt="Admin User">
+                            <div class="user-details">
+                                <div class="user-name">Admin Manager</div>
+                                <div class="user-role">Administrator • Last active: Today</div>
+                            </div>
+                            <div class="user-actions">
+                                <button class="user-action-btn">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="user-action-btn" style="color: var(--danger);">
+                                    <i class="fas fa-trash"></i> Remove
+                                </button>
+                            </div>
+                        </li>
+                        
+                        <li class="user-item">
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='50' viewBox='0 0 24 24' fill='none' stroke='%231a73e8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'%3E%3C/path%3E%3Ccircle cx='12' cy='7' r='4'%3E%3C/circle%3E%3C/svg%3E" alt="Data Clerk">
+                            <div class="user-details">
+                                <div class="user-name">Data Clerk</div>
+                                <div class="user-role">Clerk • Last active: Yesterday</div>
+                            </div>
+                            <div class="user-actions">
+                                <button class="user-action-btn">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="user-action-btn" style="color: var(--danger);">
+                                    <i class="fas fa-trash"></i> Remove
+                                </button>
+                            </div>
+                        </li>
+                        
+                        <li class="user-item">
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='50' viewBox='0 0 24 24' fill='none' stroke='%231a73e8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'%3E%3C/path%3E%3Ccircle cx='12' cy='7' r='4'%3E%3C/circle%3E%3C/svg%3E" alt="Supervisor">
+                            <div class="user-details">
+                                <div class="user-name">Supervisor</div>
+                                <div class="user-role">Manager • Last active: 2 days ago</div>
+                            </div>
+                            <div class="user-actions">
+                                <button class="user-action-btn">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="user-action-btn" style="color: var(--danger);">
+                                    <i class="fas fa-trash"></i> Remove
+                                </button>
+                            </div>
+                        </li>
+                    </ul>
+                    
+                    <div class="form-buttons">
+                        <button class="btn btn-secondary">Cancel</button>
+                        <button class="btn btn-primary">Save Changes</button>
+                    </div>
+                </div>
+                
+                <!-- Security Settings -->
+                <div id="security" style="display: none;">
+                    <div class="section-title">
+                        <i class="fas fa-shield-alt"></i>
+                        <h2>Security Settings</h2>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Password Policy</label>
+                        <div class="toggle-group">
+                            <label class="toggle-label">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span class="toggle-text">Require strong passwords</span>
+                        </div>
+                        
+                        <div class="toggle-group">
+                            <label class="toggle-label">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span class="toggle-text">Enforce password expiration (90 days)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Two-Factor Authentication</label>
+                        <div class="toggle-group">
+                            <label class="toggle-label">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span class="toggle-text">Require 2FA for all users</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="session-timeout">Session Timeout</label>
+                            <select id="session-timeout">
+                                <option value="15">15 minutes</option>
+                                <option value="30">30 minutes</option>
+                                <option value="60" selected>60 minutes</option>
+                                <option value="120">2 hours</option>
+                                <option value="never">Never</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="max-login-attempts">Max Login Attempts</label>
+                            <select id="max-login-attempts">
+                                <option value="3">3 attempts</option>
+                                <option value="5" selected>5 attempts</option>
+                                <option value="10">10 attempts</option>
+                                <option value="unlimited">Unlimited</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Login History</label>
+                        <div style="background: var(--light-bg); border-radius: 8px; padding: 15px;">
+                            <p>Last login: Today at 08:45 AM from 192.168.1.5</p>
+                            <p>Previous login: Yesterday at 16:30 PM from 192.168.1.5</p>
+                        </div>
+                    </div>
+                    
+                    <div class="form-buttons">
+                        <button class="btn btn-secondary">Cancel</button>
+                        <button class="btn btn-primary">Save Security Settings</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Settings navigation
+            const settingsLinks = document.querySelectorAll('.settings-nav a');
+            const settingsSections = document.querySelectorAll('.settings-content > div');
+            
+            settingsLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Update active link
+                    settingsLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding section
+                    const target = this.getAttribute('href').substring(1);
+                    settingsSections.forEach(section => {
+                        section.style.display = 'none';
+                        if (section.id === target) {
+                            section.style.display = 'block';
+                        }
+                    });
+                });
+            });
+            
+            // Initialize first section as active
+            document.querySelector('.settings-content > div').style.display = 'block';
+            
+            // Toggle functionality
+            const toggles = document.querySelectorAll('.toggle-label input');
+            toggles.forEach(toggle => {
+                toggle.addEventListener('change', function() {
+                    const status = this.checked ? 'enabled' : 'disabled';
+                    const setting = this.parentElement.nextElementSibling.textContent;
+                    console.log(`${setting} is now ${status}`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
